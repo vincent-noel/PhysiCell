@@ -223,7 +223,8 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 			for( int i=0; i < (*all_cells).size(); i++ )
 			{
 				Cell* pC = (*all_cells)[i]; 
-				dynamic_spring_attachments(pC,pC->phenotype,time_since_last_mechanics); 
+				if( pC->is_out_of_domain == false )
+				{ dynamic_spring_attachments(pC,pC->phenotype,time_since_last_mechanics); }
 			}		
 			#pragma omp parallel for 
 			for( int i=0; i < (*all_cells).size(); i++ )
@@ -246,7 +247,8 @@ void Cell_Container::update_all_cells(double t, double phenotype_dt_ , double me
 		for( int i=0; i < (*all_cells).size(); i++ )
 		{
 			Cell* pC = (*all_cells)[i]; 
-			standard_cell_cell_interactions(pC,pC->phenotype,time_since_last_mechanics); 
+			if( pC->is_out_of_domain == false )
+			{ standard_cell_cell_interactions(pC,pC->phenotype,time_since_last_mechanics); }
 		}
 		// super-critical to performance! clear the "dummy" cells from phagocytosis / fusion
 		// dummy cells of size zero are left ot interact mechanically, etc. 

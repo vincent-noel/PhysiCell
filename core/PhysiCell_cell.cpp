@@ -942,6 +942,11 @@ void Cell::update_voxel_in_container()
 		current_mechanics_voxel_index=-1;
 		is_out_of_domain=true;
 		is_active=false;
+		// an out-of-domain cell is no longer in the agent grid, so its neighbor
+		// list is never refreshed again. Drop it now on both sides, otherwise it
+		// keeps pointers to neighbors that delete_cell() cannot find and clean.
+		remove_self_from_all_neighbors();
+		state.neighbors.clear();
 		return;
 	}
 	
