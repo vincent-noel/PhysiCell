@@ -821,7 +821,9 @@ void validate_cycle_mappings(std::vector<RoadRunnerMapping*> mappings, int num_o
 
 int RoadRunnerIntracellular::validate_SBML_species()
 {
-    // reading SBML
+    // reading SBML; a cell definition copied from its parent already holds a started instance
+    if (rrHandle)
+        rrc::freeRRInstance(rrHandle);
     rrHandle = createRRInstance();
     if ( !rrc::loadSBML(rrHandle, (sbml_filename).c_str() ) )
     {
