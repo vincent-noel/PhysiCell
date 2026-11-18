@@ -634,8 +634,6 @@ void RoadRunnerIntracellular::start()
     vptr = rrc::getFloatingSpeciesConcentrations(rrHandle);
     
     rrc::freeVector(vptr);
-
-	initialize_mappings();
 }
 
 bool RoadRunnerIntracellular::need_update()
@@ -645,6 +643,14 @@ bool RoadRunnerIntracellular::need_update()
 
 void RoadRunnerIntracellular::update(PhysiCell::Cell* pCell, PhysiCell::Phenotype& phenotype, double dt)
 {
+    // not in start(): clone() calls start() while cell definitions are still being parsed,
+    // before the signal and behavior dictionaries the mappings are resolved against exist.
+    // The mappings are shared between clones and this runs in a parallel loop, hence critical.
+    if (!mappings_initialized)
+    {
+        #pragma omp critical(librr_initialize_mappings)
+        initialize_mappings();
+    }
     pre_update(pCell);
     // update the intracellular model
     static double start_time = 0.0;
